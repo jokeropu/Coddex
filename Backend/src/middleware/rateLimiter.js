@@ -14,8 +14,9 @@ const build=({keyPrefix,points,duration,blockDuration})=>new RateLimiterRedis({
 const byUser=(req)=>req.result?._id?.toString();
 const byIp=(req)=>req.ip;
 const byEmail=(req)=>{
-    const email=(req.body?.emailId || '').toLowerCase().trim();
-    return email || null;
+    const emailId=req.body?.emailId;
+    if(typeof emailId!=='string') return null;
+    return emailId.toLowerCase().trim() || null;
 };
 
 const blockIfExhausted=(limiter,keyOf,message)=>async(req,res,next)=>{
@@ -64,7 +65,8 @@ const chain=(...middlewares)=>(req,res,next)=>{
     let i=0;
     const step=(err)=>{
         if(err || i>=middlewares.length) return next(err);
-        middlewares[i++](req,res,step);
+        // These middlewares are async: pass a rejection on, or it crashes the process.
+        Promise.resolve(middlewares[i++](req,res,step)).catch(next);
     };
     step();
 };
