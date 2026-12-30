@@ -15,6 +15,10 @@ services:
         sync: false
       - key: JWT_KEY
         sync: false
+      - key: REDIS_HOST
+        sync: false
+      - key: REDIS_PORT
+        sync: false
       - key: REDIS_PASS
         sync: false
       - key: JUDGE0_KEY
