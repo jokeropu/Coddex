@@ -1,11 +1,16 @@
 const {createClient}=require('redis');
 
+const {REDIS_HOST,REDIS_PORT,REDIS_PASS}=process.env;
+if(!REDIS_HOST || !REDIS_PORT){
+    throw new Error('REDIS_HOST and REDIS_PORT must be set');
+}
+
 const redisClient = createClient({
     username:'default',
-    password:process.env.REDIS_PASS,
+    password:REDIS_PASS,
     socket:{
-        host:'level-fuchsiaish-coil-20067.db.redis.io',
-        port:10341
+        host:REDIS_HOST,
+        port:Number(REDIS_PORT)
     }
 });
 
