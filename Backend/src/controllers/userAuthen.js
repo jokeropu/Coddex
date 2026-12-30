@@ -32,11 +32,17 @@ const register=async(req,res)=>{
         }
 
         validate(req.body);
-        const {firstName,emailId,password}=req.body;
-        req.body.password=await bcrypt.hash(password,10);
-        req.body.role="user";
+        const {firstName,lastName,age,emailId,password}=req.body;
+        const hashedPassword=await bcrypt.hash(password,10);
 
-        const user=await User.create(req.body);
+        const user=await User.create({
+            firstName,
+            lastName,
+            age,
+            emailId,
+            password:hashedPassword,
+            role:"user"
+        });
 
         const reply={
             firstName:user.firstName,
@@ -71,7 +77,7 @@ const login=async(req,res)=>{
             throw new Error("Human Verification Failed");
         }
 
-        if(!emailId){
+        if(!emailId || typeof emailId!=='string'){
             throw new Error("Invalid Credentials");
         }
         if(!password){
@@ -185,7 +191,7 @@ const googleAuth=async(req,res)=>{
 const forgotPassword=async(req,res)=>{
     try{
         const {emailId}=req.body;
-        if(!emailId){
+        if(!emailId || typeof emailId!=='string'){
             throw new Error("Email is required");
         }
 

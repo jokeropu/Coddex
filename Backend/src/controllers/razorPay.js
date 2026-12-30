@@ -73,6 +73,13 @@ const verifySubscription = async (req, res) => {
             return res.status(403).json({ error: 'Subscription does not belong to this user' });
         }
 
+        // The signature never expires, so check the subscription has not ended since it was issued.
+        const subscription = await razorpayInstance.subscriptions.fetch(razorpay_subscription_id);
+        const usableStatuses = ['created', 'authenticated', 'active'];
+        if (!usableStatuses.includes(subscription.status)) {
+            return res.status(400).json({ error: 'This subscription is no longer active' });
+        }
+
         user.isPremium = true;
         user.subscriptionStatus = 'active';
         await user.save();
